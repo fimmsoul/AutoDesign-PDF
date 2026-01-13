@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoDesign PDF - AI 디자인 자동 생성기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0d0d1a 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #8892b0;
+            font-size: 18px;
+            font-weight: 300;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title span {
+            font-size: 24px;
+        }
+
+        /* Style Types */
+        .style-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .style-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .style-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .style-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .style-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .style-info {
+            font-size: 12px;
+            color: #8892b0;
+        }
+
+        .style-colors {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .color-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #a8b2d1;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Button */
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result */
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #5a6fd6;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Preview */
+        .preview-frame {
+            width: 100%;
+            height: 400px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">AutoDesign PDF</h1>
+            <p class="tagline">AI 기반 PDF 디자인 자동 생성기 • Powered by Nano Banana</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left: Style Selection -->
+            <div class="card">
+                <h2 class="card-title"><span>🎨</span> 스타일 선택</h2>
+                <div class="style-grid" id="styleGrid">
+                    <!-- 동적으로 채워짐 -->
+                </div>
+            </div>
+
+            <!-- Right: Content Input -->
+            <div class="card">
+                <h2 class="card-title"><span>📝</span> 콘텐츠 입력</h2>
+
+                <form id="designForm">
+                    <div class="form-group">
+                        <label class="form-label">제목 *</label>
+                        <input type="text" class="form-input" id="title" placeholder="예: 2026년 사업 제안서" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">부제목</label>
+                        <input type="text" class="form-input" id="subtitle" placeholder="예: AI 기반 디자인 자동화 솔루션">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">본문 내용 *</label>
+                        <textarea class="form-textarea" id="body" placeholder="PDF에 들어갈 본문 내용을 입력하세요..."
+                            required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">하단 정보</label>
+                        <input type="text" class="form-input" id="footer"
+                            placeholder="예: AutoDesign | contact@autodesign.ai">
+                    </div>
+
+                    <button type="submit" class="btn-generate" id="generateBtn">
+                        <span>✨</span> PDF 생성하기
+                    </button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>AI가 디자인을 생성하고 있습니다...</p>
+                </div>
+
+                <div class="result" id="result">
+                    <h3 class="result-title">🎉 생성 완료!</h3>
+                    <a href="#" class="btn-download" id="downloadBtn">
+                        <span>📥</span> PDF 다운로드
+                    </a>
+                    <iframe class="preview-frame" id="previewFrame"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedType = 'Minimal';
+
+        const colorPalettes = {
+            Swiss: ['#000000', '#ffffff', '#ff0000', '#333333', '#e0e0e0'],
+            Minimal: ['#1a1a1a', '#f5f5f5', '#888888', '#ffffff', '#cccccc'],
+            Corporate: ['#1a365d', '#2b6cb0', '#e2e8f0', '#1a202c', '#ffffff'],
+            Modern: ['#2d3748', '#4a5568', '#edf2f7', '#1a202c', '#a0aec0'],
+            Classic: ['#2c3e50', '#8b4513', '#f5f5dc', '#333333', '#fffff0']
+        };
+
+        const typeDescriptions = {
+            Minimal: { desc: '깔끔한 미니멀 디자인', use: '제안서, 브로셔' },
+            Swiss: { desc: '스위스 타이포그래피', use: '포스터, 아트웍' },
+            Corporate: { desc: '전문적 기업 스타일', use: '비즈니스 문서' },
+            Modern: { desc: '모던 뉴트럴 톤', use: '브로셔, 카탈로그' },
+            Classic: { desc: '클래식 문서 스타일', use: '공식 문서' }
+        };
+
+        // 스타일 카드 렌더링
+        function renderStyleCards() {
+            const grid = document.getElementById('styleGrid');
+
+            Object.keys(colorPalettes).forEach(type => {
+                const info = typeDescriptions[type] || { desc: type, use: '일반' };
+                const colors = colorPalettes[type];
+
+                const card = document.createElement('div');
+                card.className = `style-card ${type === selectedType ? 'selected' : ''}`;
+                card.onclick = () => selectType(type);
+
+                card.innerHTML = `
+                    <div class="style-name">${type}</div>
+                    <div class="style-info">${info.desc}</div>
+                    <div class="style-colors">
+                        ${colors.slice(0, 4).map(c => `<div class="color-dot" style="background: ${c}"></div>`).join('')}
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function selectType(type) {
+            selectedType = type;
+            document.querySelectorAll('.style-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // 폼 제출
+        document.getElementById('designForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+
+            btn.disabled = true;
+            loading.classList.add('show');
+            result.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: selectedType,
+                        title: document.getElementById('title').value,
+                        subtitle: document.getElementById('subtitle').value,
+                        body: document.getElementById('body').value,
+                        footer: document.getElementById('footer').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('downloadBtn').href = `/api/download/${data.job_id}`;
+                    document.getElementById('previewFrame').src = `/api/preview/${data.job_id}`;
+                    result.classList.add('show');
+                } else {
+                    alert('오류: ' + data.error);
+                }
+            } catch (error) {
+                alert('생성 중 오류가 발생했습니다: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                loading.classList.remove('show');
+            }
+        });
+
+        // 초기화
+        renderStyleCards();
+    </script>
+</body>
+
+</html>

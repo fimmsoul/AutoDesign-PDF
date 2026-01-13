@@ -1,0 +1,30 @@
+# Environment variables (API keys)
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.Python
+*.pyo
+
+# Output files
+output/
+*.pdf
+
+# Training data (large files)
+training_data/
+lora_model/
+lora_sd15/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Reference Data (large image files)
+Reference Data/
